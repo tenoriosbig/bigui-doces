@@ -58,10 +58,109 @@ const PixBrCode = {
   }
 };
 
-// Banco de dados de pedidos e agenda (compartilhado entre o site do cliente e o Painel Admin)
+// Banco de dados na nuvem (Supabase) com cache local sincronizado
 const PedidosBanco = {
   CHAVE_LISTA: 'bigui_doces_pedidos_confirmados_v2',
   CHAVE_BLOQUEIOS: 'bigui_doces_datas_bloqueadas_v1',
+  _cachePedidos: null,
+  _cacheBloqueios: null,
+
+  _isConfigurado() {
+    return (
+      typeof SUPABASE_CONFIG !== 'undefined' &&
+      SUPABASE_CONFIG.url &&
+      SUPABASE_CONFIG.url.startsWith('http') &&
+      SUPABASE_CONFIG.anonKey &&
+      !SUPABASE_CONFIG.anonKey.includes('COLE_AQUI')
+    );
+  },
+
+  _headers(prefer = '') {
+    const key = SUPABASE_CONFIG.anonKey.trim();
+    const h = {
+      apikey: key,
+      'Content-Type': 'application/json'
+    };
+    if (key.startsWith('eyJ')) {
+      h.Authorization = `Bearer ${key}`;
+    }
+    if (prefer) h.Prefer = prefer;
+    return h;
+  },
+
+  _paraBanco(p) {
+    return {
+      id: p.id,
+      criado_em: p.criadoEm || new Date().toISOString(),
+      cliente: p.cliente,
+      whatsapp: p.whatsapp || '',
+      data_retirada: p.dataRetirada,
+      horario_retirada: p.horarioRetirada,
+      bolo: p.bolo || '',
+      fatias: p.fatias || '',
+      massa: p.massa || '',
+      recheio: p.recheio || '',
+      adicionais: Array.isArray(p.adicionais) ? p.adicionais : [],
+      cobertura: p.cobertura || '',
+      decoracao: p.decoracao || '',
+      decoracao_obs: p.decoracaoObs || '',
+      pagamento: p.pagamento || '',
+      total: Number(p.total) || 0,
+      status: p.status || 'Aguardando Comprovante'
+    };
+  },
+
+  _doBanco(row) {
+    return {
+      id: row.id,
+      criadoEm: row.criado_em,
+      cliente: row.cliente,
+      whatsapp: row.whatsapp,
+      dataRetirada: row.data_retirada,
+      horarioRetirada: row.horario_retirada,
+      bolo: row.bolo,
+      fatias: row.fatias,
+      massa: row.massa,
+      recheio: row.recheio,
+      adicionais: Array.isArray(row.adicionais) ? row.adicionais : [],
+      cobertura: row.cobertura,
+      decoracao: row.decoracao,
+      decoracaoObs: row.decoracao_obs,
+      pagamento: row.pagamento,
+      total: Number(row.total) || 0,
+      status: row.status
+    };
+  },
+
+  async sincronizar() {
+    if (!this._isConfigurado()) {
+      this._cachePedidos = this.listarTodos();
+      this._cacheBloqueios = this.listarDatasBloqueadas();
+      return;
+    }
+
+    try {
+      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      const [respPedidos, respBloqueios] = await Promise.all([
+        fetch(`${baseUrl}/rest/v1/pedidos?select=*`, { headers: this._headers() }),
+        fetch(`${baseUrl}/rest/v1/datas_bloqueadas?select=data_iso`, { headers: this._headers() })
+      ]);
+
+      if (respPedidos.ok) {
+        const rows = await respPedidos.json();
+        this._cachePedidos = rows.map((r) => this._doBanco(r));
+        localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(this._cachePedidos));
+      }
+
+      if (respBloqueios.ok) {
+        const rowsBloq = await respBloqueios.json();
+        this._cacheBloqueios = rowsBloq.map((b) => b.data_iso);
+        localStorage.setItem(this.CHAVE_BLOQUEIOS, JSON.stringify(this._cacheBloqueios));
+      }
+    } catch (erro) {
+      console.error('Erro ao sincronizar com Supabase:', erro);
+    }
+  },
 
   formatarDataISO(dateObj) {
     const ano = dateObj.getFullYear();
@@ -86,6 +185,9 @@ const PedidosBanco = {
   },
 
   listarTodos() {
+    if (Array.isArray(this._cachePedidos)) {
+      return this._cachePedidos;
+    }
     try {
       return JSON.parse(localStorage.getItem(this.CHAVE_LISTA)) || [];
     } catch {
@@ -94,6 +196,9 @@ const PedidosBanco = {
   },
 
   listarDatasBloqueadas() {
+    if (Array.isArray(this._cacheBloqueios)) {
+      return this._cacheBloqueios;
+    }
     try {
       return JSON.parse(localStorage.getItem(this.CHAVE_BLOQUEIOS)) || [];
     } catch {
@@ -105,16 +210,37 @@ const PedidosBanco = {
     return this.listarDatasBloqueadas().includes(dataISO);
   },
 
-  alternarBloqueioData(dataISO) {
-    const bloqueadas = this.listarDatasBloqueadas();
+  async alternarBloqueioData(dataISO) {
+    const bloqueadas = [...this.listarDatasBloqueadas()];
     const idx = bloqueadas.indexOf(dataISO);
-    if (idx >= 0) {
-      bloqueadas.splice(idx, 1);
-    } else {
+    const vaiBloquear = idx < 0;
+
+    if (vaiBloquear) {
       bloqueadas.push(dataISO);
+    } else {
+      bloqueadas.splice(idx, 1);
     }
+
+    this._cacheBloqueios = bloqueadas;
     localStorage.setItem(this.CHAVE_BLOQUEIOS, JSON.stringify(bloqueadas));
-    return idx < 0;
+
+    if (this._isConfigurado()) {
+      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      if (vaiBloquear) {
+        await fetch(`${baseUrl}/rest/v1/datas_bloqueadas`, {
+          method: 'POST',
+          headers: this._headers('resolution=ignore-duplicates'),
+          body: JSON.stringify({ data_iso: dataISO })
+        });
+      } else {
+        await fetch(`${baseUrl}/rest/v1/datas_bloqueadas?data_iso=eq.${encodeURIComponent(dataISO)}`, {
+          method: 'DELETE',
+          headers: this._headers()
+        });
+      }
+    }
+
+    return vaiBloquear;
   },
 
   contarPorData(dataISO) {
@@ -126,32 +252,64 @@ const PedidosBanco = {
     ).length;
   },
 
-  registrarNovo(pedidoConfirmado) {
-    const lista = this.listarTodos();
+  async registrarNovo(pedidoConfirmado) {
+    const lista = [...this.listarTodos()];
     const registroComTimestamp = {
       criadoEm: new Date().toISOString(),
       ...pedidoConfirmado
     };
+
     const existenteIdx = lista.findIndex((item) => item.id === registroComTimestamp.id);
     if (existenteIdx >= 0) {
       lista[existenteIdx] = registroComTimestamp;
     } else {
       lista.push(registroComTimestamp);
     }
+
+    this._cachePedidos = lista;
     localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(lista));
+
+    if (this._isConfigurado()) {
+      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      await fetch(`${baseUrl}/rest/v1/pedidos`, {
+        method: 'POST',
+        headers: this._headers('resolution=merge-duplicates,return=representation'),
+        body: JSON.stringify(this._paraBanco(registroComTimestamp))
+      });
+    }
   },
 
-  atualizarStatus(idPedido, novoStatus) {
-    const lista = this.listarTodos();
+  async atualizarStatus(idPedido, novoStatus) {
+    const lista = [...this.listarTodos()];
     const alvo = lista.find((item) => item.id === idPedido);
     if (!alvo) return;
     alvo.status = novoStatus;
+
+    this._cachePedidos = lista;
     localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(lista));
+
+    if (this._isConfigurado()) {
+      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
+        method: 'PATCH',
+        headers: this._headers(),
+        body: JSON.stringify({ status: novoStatus })
+      });
+    }
   },
 
-  excluir(idPedido) {
+  async excluir(idPedido) {
     const listaAtualizada = this.listarTodos().filter((item) => item.id !== idPedido);
+    this._cachePedidos = listaAtualizada;
     localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(listaAtualizada));
+
+    if (this._isConfigurado()) {
+      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
+        method: 'DELETE',
+        headers: this._headers()
+      });
+    }
   }
 };
 
