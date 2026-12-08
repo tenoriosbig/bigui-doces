@@ -88,3 +88,9 @@ const ADMIN_CONFIG = {
     'Cancelado'
   ]
 };
+
+// Conexão com o Banco de Dados na Nuvem (Supabase)
+const SUPABASE_CONFIG = {
+  url: 'https://kbzxttzamsfoamjbameq.supabase.co/rest/v1/',
+  anonKey: 'sb_publishable_1uVjMplEWaWkUVUmGY1QHQ_vLCONc_p'
+};
