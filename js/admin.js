@@ -27,7 +27,11 @@ document.addEventListener('DOMContentLoaded', () => {
     btnAdminSair.hidden = false;
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get('salvo') === '1' && toastSucesso) {
+    if (toastSucesso && (params.get('salvo') === '1' || params.get('editado') === '1')) {
+      toastSucesso.textContent =
+        params.get('editado') === '1'
+          ? '✓ Alterações do pedido atualizadas com sucesso no banco de dados!'
+          : '✓ Pedido manual salvo no banco e vaga reservada na agenda!';
       toastSucesso.hidden = false;
       window.history.replaceState({}, document.title, 'admin.html');
       setTimeout(() => {
@@ -207,9 +211,14 @@ document.addEventListener('DOMContentLoaded', () => {
               </select>
             </label>
 
-            <button type="button" class="btn-delete-order" data-id="${p.id}">
-              Excluir registro
-            </button>
+            <div class="order-footer-actions">
+              <a href="pedido-manual.html?edit=${encodeURIComponent(p.id)}" class="btn-edit-order">
+                ✎ Editar pedido
+              </a>
+              <button type="button" class="btn-delete-order" data-id="${p.id}">
+                Excluir registro
+              </button>
+            </div>
           </div>
         `;
 
