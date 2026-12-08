@@ -58,9 +58,10 @@ const PixBrCode = {
   }
 };
 
-// Banco local de pedidos confirmados (compartilhado entre o Calendário e o Painel Admin)
+// Banco de dados de pedidos e agenda (compartilhado entre o site do cliente e o Painel Admin)
 const PedidosBanco = {
   CHAVE_LISTA: 'bigui_doces_pedidos_confirmados_v2',
+  CHAVE_BLOQUEIOS: 'bigui_doces_datas_bloqueadas_v1',
 
   formatarDataISO(dateObj) {
     const ano = dateObj.getFullYear();
@@ -75,6 +76,15 @@ const PedidosBanco = {
     return `${dia}/${mes}/${ano}`;
   },
 
+  formatarDataHoraBR(isoTimestamp) {
+    if (!isoTimestamp) return 'Data não registrada';
+    const d = new Date(isoTimestamp);
+    if (Number.isNaN(d.getTime())) return 'Data não registrada';
+    const data = d.toLocaleDateString('pt-BR');
+    const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    return `${data} às ${hora}`;
+  },
+
   listarTodos() {
     try {
       return JSON.parse(localStorage.getItem(this.CHAVE_LISTA)) || [];
@@ -83,7 +93,34 @@ const PedidosBanco = {
     }
   },
 
+  listarDatasBloqueadas() {
+    try {
+      return JSON.parse(localStorage.getItem(this.CHAVE_BLOQUEIOS)) || [];
+    } catch {
+      return [];
+    }
+  },
+
+  isDataBloqueada(dataISO) {
+    return this.listarDatasBloqueadas().includes(dataISO);
+  },
+
+  alternarBloqueioData(dataISO) {
+    const bloqueadas = this.listarDatasBloqueadas();
+    const idx = bloqueadas.indexOf(dataISO);
+    if (idx >= 0) {
+      bloqueadas.splice(idx, 1);
+    } else {
+      bloqueadas.push(dataISO);
+    }
+    localStorage.setItem(this.CHAVE_BLOQUEIOS, JSON.stringify(bloqueadas));
+    return idx < 0;
+  },
+
   contarPorData(dataISO) {
+    if (this.isDataBloqueada(dataISO)) {
+      return LIMITE_BOLOS_POR_DIA;
+    }
     return this.listarTodos().filter(
       (p) => p.dataRetirada === dataISO && p.status !== 'Cancelado'
     ).length;
@@ -91,11 +128,15 @@ const PedidosBanco = {
 
   registrarNovo(pedidoConfirmado) {
     const lista = this.listarTodos();
-    const existenteIdx = lista.findIndex((item) => item.id === pedidoConfirmado.id);
+    const registroComTimestamp = {
+      criadoEm: new Date().toISOString(),
+      ...pedidoConfirmado
+    };
+    const existenteIdx = lista.findIndex((item) => item.id === registroComTimestamp.id);
     if (existenteIdx >= 0) {
-      lista[existenteIdx] = pedidoConfirmado;
+      lista[existenteIdx] = registroComTimestamp;
     } else {
-      lista.push(pedidoConfirmado);
+      lista.push(registroComTimestamp);
     }
     localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(lista));
   },
@@ -106,6 +147,11 @@ const PedidosBanco = {
     if (!alvo) return;
     alvo.status = novoStatus;
     localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(lista));
+  },
+
+  excluir(idPedido) {
+    const listaAtualizada = this.listarTodos().filter((item) => item.id !== idPedido);
+    localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(listaAtualizada));
   }
 };
 

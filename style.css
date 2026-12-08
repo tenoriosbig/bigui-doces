@@ -2185,3 +2185,8 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Garante que o atributo HTML hidden sempre oculte elementos flex/grid */
+[hidden] {
+  display: none !important;
+}
