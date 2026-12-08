@@ -2302,3 +2302,30 @@ body {
     width: 100%;
   }
 }
+
+.order-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-edit-order {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-cocoa);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.16s ease;
+}
+
+.btn-edit-order:hover {
+  border-color: var(--accent-berry);
+  color: var(--accent-berry);
+  background-color: #FDF2F1;
+}
