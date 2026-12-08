@@ -1,237 +1,91 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bigui Doces — Painel Administrativo</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
-
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <!-- Cabeçalho -->
-  <header class="topbar admin-topbar">
-    <a href="index.html" class="brand" aria-label="Bigui Doces - Ir para o site">
-      <img src="BIGUI.png" alt="Bigui Doces" class="brand-logo" />
-    </a>
-
-    <div class="admin-header-actions">
-      <a href="index.html" class="btn-back">← Ver site do cliente</a>
-      <button type="button" id="btn-admin-sair" class="btn-admin-outline" hidden>Sair</button>
-    </div>
-  </header>
-
-  <!-- Tela de Bloqueio por Senha -->
-  <main id="admin-login-screen" class="admin-login-wrapper">
-    <div class="admin-login-card">
-      <span class="step-badge">Área Restrita</span>
-      <h1 class="admin-login-title">Painel da Confeitaria</h1>
-      <p class="admin-login-sub">
-        Digite a senha administrativa para gerenciar encomendas, pagamentos e agenda de retiradas.
-      </p>
-
-      <form id="form-admin-login" class="admin-login-form">
-        <input
-          type="password"
-          id="input-admin-senha"
-          class="text-input-field"
-          placeholder="Senha de acesso"
-          required
-        />
-        <button type="submit" class="btn-step-next ready">Entrar no Painel</button>
-      </form>
-      <p id="admin-login-erro" class="admin-login-error" hidden>Senha incorreta. Tente novamente.</p>
-    </div>
-  </main>
-
-  <!-- Painel Principal -->
-  <main id="admin-dashboard" class="admin-container" hidden>
-    <!-- Título e Ações Rápidas -->
-    <div class="admin-hero-row">
-      <div>
-        <h1 class="admin-page-title">Gestão de Encomendas</h1>
-        <p class="admin-page-subtitle">
-          Controle de pedidos recebidos, data da compra e vagas diárias (máx. 4 bolos/dia, terça a sábado).
-        </p>
+<!-- TELA DEDICADA: LANÇAMENTO DE PEDIDO MANUAL -->
+  <section id="view-pedido-manual" class="admin-manual-screen" hidden>
+    <div class="admin-manual-container">
+      <div class="admin-manual-topbar">
+        <button type="button" id="btn-voltar-painel-manual" class="btn-back-admin">
+          ← Voltar para o painel
+        </button>
+        <span class="admin-manual-badge">Novo registro na agenda</span>
       </div>
 
-      <div class="admin-top-buttons">
-        <button type="button" id="btn-exportar-backup" class="btn-admin-outline">
-          Exportar Backup (.json)
-        </button>
-        <button type="button" id="btn-abrir-pedido-manual" class="btn-admin-primary">
-          + Lançar Pedido Manual
-        </button>
-      </div>
-    </div>
-
-    <!-- Indicadores (KPIs) -->
-    <section class="admin-kpi-grid" aria-label="Resumo financeiro e operacional">
-      <article class="kpi-card">
-        <span class="kpi-label">Pedidos Ativos</span>
-        <strong class="kpi-value" id="kpi-total-ativos">0</strong>
-        <span class="kpi-foot">Excluindo cancelados</span>
-      </article>
-
-      <article class="kpi-card">
-        <span class="kpi-label">Aguardando Comprovante</span>
-        <strong class="kpi-value kpi-gold" id="kpi-aguardando">0</strong>
-        <span class="kpi-foot">Pendentes de confirmação</span>
-      </article>
-
-      <article class="kpi-card">
-        <span class="kpi-label">Em Produção / Prontos</span>
-        <strong class="kpi-value kpi-berry" id="kpi-producao">0</strong>
-        <span class="kpi-foot">Na fila da cozinha</span>
-      </article>
-
-      <article class="kpi-card">
-        <span class="kpi-label">Faturamento Previsto</span>
-        <strong class="kpi-value kpi-green" id="kpi-faturamento">R$ 0,00</strong>
-        <span class="kpi-foot">Soma dos pedidos ativos</span>
-      </article>
-    </section>
-
-    <!-- Navegação entre Abas -->
-    <div class="admin-tabs" role="tablist">
-      <button type="button" class="admin-tab-btn active" data-tab="pedidos" role="tab" aria-selected="true">
-        Lista de Encomendas
-      </button>
-      <button type="button" class="admin-tab-btn" data-tab="agenda" role="tab" aria-selected="false">
-        Calendário & Bloqueio de Datas
-      </button>
-    </div>
-
-    <!-- ABA 1: LISTA DE ENCOMENDAS -->
-    <section id="tab-pedidos" class="admin-tab-panel">
-      <div class="admin-filters-bar">
-        <input
-          type="search"
-          id="filtro-busca"
-          class="text-input-field"
-          placeholder="Buscar por cliente, WhatsApp ou #PED..."
-        />
-
-        <select id="filtro-status" class="text-input-field admin-select">
-          <option value="TODOS">Todos os status</option>
-          <option value="Aguardando Comprovante">Aguardando Comprovante</option>
-          <option value="Confirmado">Confirmado</option>
-          <option value="Em Produção">Em Produção</option>
-          <option value="Pronto para Retirada">Pronto para Retirada</option>
-          <option value="Entregue">Entregue</option>
-          <option value="Cancelado">Cancelado</option>
-        </select>
-
-        <input
-          type="date"
-          id="filtro-data-retirada"
-          class="text-input-field"
-          aria-label="Filtrar por data de retirada"
-        />
-
-        <button type="button" id="btn-limpar-filtros" class="btn-admin-outline">
-          Limpar filtros
-        </button>
-      </div>
-
-      <div id="lista-pedidos-admin" class="admin-orders-list"></div>
-    </section>
-
-    <!-- ABA 2: CALENDÁRIO E BLOQUEIO DE DATAS -->
-    <section id="tab-agenda" class="admin-tab-panel" hidden>
-      <div class="admin-agenda-layout">
-        <div class="calendar-box">
-          <div class="calendar-nav">
-            <button type="button" id="admin-cal-prev" class="cal-nav-btn" aria-label="Mês anterior">‹</button>
-            <strong id="admin-cal-titulo" class="cal-month-title">Dezembro 2026</strong>
-            <button type="button" id="admin-cal-next" class="cal-nav-btn" aria-label="Próximo mês">›</button>
-          </div>
-
-          <div class="calendar-weekdays">
-            <span>Dom</span>
-            <span>Seg</span>
-            <span>Ter</span>
-            <span>Qua</span>
-            <span>Qui</span>
-            <span>Sex</span>
-            <span>Sáb</span>
-          </div>
-
-          <div id="admin-cal-grid" class="calendar-days"></div>
+      <div class="admin-manual-card">
+        <div class="admin-manual-header">
+          <h2>Lançar Pedido Manual</h2>
+          <p>Preencha os dados da encomenda recebida pelo WhatsApp ou presencialmente. A vaga será reservada automaticamente no calendário.</p>
         </div>
 
-        <div class="admin-day-inspector" id="admin-day-inspector">
-          <h3 id="inspector-titulo">Selecione um dia no calendário</h3>
-          <p id="inspector-subtitulo" class="admin-muted">
-            Clique em qualquer dia de terça a sábado para ver os bolos agendados ou bloquear a data no site.
-          </p>
+        <form id="form-pedido-manual" class="admin-manual-form">
+          <div class="manual-form-grid">
+            <div class="form-group">
+              <label for="man-cliente">Nome do cliente *</label>
+              <input type="text" id="man-cliente" class="text-input-field" placeholder="Ex.: Maria Oliveira" required>
+            </div>
 
-          <div id="inspector-acoes" hidden>
-            <button type="button" id="btn-toggle-bloqueio-dia" class="btn-admin-outline" style="width: 100%; margin-bottom: 14px;">
-              Bloquear esta data no site
+            <div class="form-group">
+              <label for="man-whatsapp">WhatsApp</label>
+              <input type="tel" id="man-whatsapp" class="text-input-field" placeholder="(11) 99999-9999">
+            </div>
+
+            <div class="form-group">
+              <label for="man-data">Data de retirada *</label>
+              <input type="date" id="man-data" class="text-input-field" required>
+            </div>
+
+            <div class="form-group">
+              <label for="man-horario">Horário de retirada *</label>
+              <input type="time" id="man-horario" class="text-input-field" value="14:00" required>
+            </div>
+
+            <div class="form-group">
+              <label for="man-bolo">Tamanho / Formato do bolo *</label>
+              <input type="text" id="man-bolo" class="text-input-field" placeholder="Ex.: Redondo P (15 fatias)" required>
+            </div>
+
+            <div class="form-group">
+              <label for="man-massa">Massa *</label>
+              <input type="text" id="man-massa" class="text-input-field" placeholder="Ex.: Chocolate ou Baunilha" required>
+            </div>
+
+            <div class="form-group">
+              <label for="man-recheio">Recheio *</label>
+              <input type="text" id="man-recheio" class="text-input-field" placeholder="Ex.: Ninho com Morango" required>
+            </div>
+
+            <div class="form-group">
+              <label for="man-cobertura">Cobertura *</label>
+              <input type="text" id="man-cobertura" class="text-input-field" placeholder="Ex.: Chantilly Branco" required>
+            </div>
+
+            <div class="form-group">
+              <label for="man-pagamento">Forma de pagamento</label>
+              <select id="man-pagamento" class="text-input-field">
+                <option value="Pix (Sinal 50%)">Pix (Sinal 50%)</option>
+                <option value="Pix (100% Pago)">Pix (100% Pago)</option>
+                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                <option value="Dinheiro na Retirada">Dinheiro na Retirada</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="man-total">Valor total (R$) *</label>
+              <input type="number" id="man-total" class="text-input-field" step="0.01" min="0" placeholder="150.00" required>
+            </div>
+
+            <div class="form-group manual-col-full">
+              <label for="man-obs">Observações de decoração / tema</label>
+              <textarea id="man-obs" class="text-input-field" rows="3" placeholder="Ex.: Topo personalizado tema Safari, escrito Parabéns Lucas..."></textarea>
+            </div>
+          </div>
+
+          <div class="admin-manual-actions">
+            <button type="button" id="btn-cancelar-pedido-manual" class="btn-secondary-admin">
+              Cancelar e voltar
+            </button>
+            <button type="submit" class="btn-primary-admin">
+              Salvar Pedido e Reservar Vaga
             </button>
           </div>
-
-          <div id="inspector-lista-pedidos" class="inspector-orders"></div>
-        </div>
+        </form>
       </div>
-    </section>
-  </main>
-
-  <!-- Modal: Lançar Pedido Manual (WhatsApp / Instagram) -->
-  <div id="modal-pedido-manual" class="modal-backdrop" hidden>
-    <div class="modal-card admin-modal-card">
-      <div class="modal-header">
-        <h3>Registrar Encomenda Manual</h3>
-        <button type="button" id="btn-fechar-modal-manual" class="btn-close-modal" aria-label="Fechar">✕</button>
-      </div>
-
-      <p class="admin-modal-desc">
-        Use este formulário quando fechar um pedido direto pelo WhatsApp ou Instagram para ocupar 1 vaga no calendário automaticamente.
-      </p>
-
-      <form id="form-pedido-manual" class="admin-manual-form">
-        <div class="admin-form-grid">
-          <input type="text" id="man-cliente" class="text-input-field" placeholder="Nome do cliente *" required />
-          <input type="tel" id="man-whatsapp" class="text-input-field" placeholder="WhatsApp com DDD *" required />
-          <input type="date" id="man-data" class="text-input-field" required />
-          <select id="man-horario" class="text-input-field admin-select" required>
-            <option value="10:00">10:00</option>
-            <option value="11:00">11:00</option>
-            <option value="12:00">12:00</option>
-            <option value="13:00">13:00</option>
-            <option value="14:00">14:00</option>
-            <option value="15:00">15:00</option>
-            <option value="16:00">16:00</option>
-            <option value="17:00">17:00</option>
-          </select>
-          <input type="text" id="man-bolo" class="text-input-field" placeholder="Tamanho / Bolo (ex.: Redondo M) *" required />
-          <input type="text" id="man-massa" class="text-input-field" placeholder="Massa (ex.: Branca)" required />
-          <input type="text" id="man-recheio" class="text-input-field" placeholder="Recheio (ex.: Ninho com Morango)" required />
-          <input type="text" id="man-cobertura" class="text-input-field" placeholder="Cobertura / Decoração" required />
-          <input type="number" id="man-total" class="text-input-field" placeholder="Valor Total (R$) *" step="0.01" min="0" required />
-          <select id="man-pagamento" class="text-input-field admin-select">
-            <option value="Pix (Sinal 50% pago)">Pix (Sinal 50% pago)</option>
-            <option value="Pix (Total 100% pago)">Pix (Total 100% pago)</option>
-            <option value="Cartão de Crédito">Cartão de Crédito</option>
-          </select>
-        </div>
-
-        <input type="text" id="man-obs" class="text-input-field" placeholder="Observações de topo ou tema (opcional)" />
-
-        <button type="submit" class="btn-step-next ready">Salvar Pedido e Reservar Vaga</button>
-      </form>
     </div>
-  </div>
-
-  <script src="js/dados.js"></script>
-  <script src="js/sistema.js"></script>
-  <script src="js/admin.js"></script>
-</body>
-</html>
+  </section>
