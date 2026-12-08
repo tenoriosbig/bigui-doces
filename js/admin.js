@@ -15,17 +15,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const loginScreen = document.getElementById('admin-login-screen');
   const dashboard = document.getElementById('admin-dashboard');
-  const viewManual = document.getElementById('view-pedido-manual');
   const btnAdminSair = document.getElementById('btn-admin-sair');
   const formLogin = document.getElementById('form-admin-login');
   const inputSenha = document.getElementById('input-admin-senha');
   const loginErro = document.getElementById('admin-login-erro');
+  const toastSucesso = document.getElementById('admin-toast-sucesso');
 
   async function mostrarPainel() {
     loginScreen.hidden = true;
-    if (viewManual) viewManual.hidden = true;
     dashboard.hidden = false;
     btnAdminSair.hidden = false;
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('salvo') === '1' && toastSucesso) {
+      toastSucesso.hidden = false;
+      window.history.replaceState({}, document.title, 'admin.html');
+      setTimeout(() => {
+        toastSucesso.hidden = true;
+      }, 4500);
+    }
 
     await PedidosBanco.sincronizar();
     iniciarPainelAdmin();
@@ -67,32 +75,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const filtroDataRetirada = document.getElementById('filtro-data-retirada');
     const btnLimparFiltros = document.getElementById('btn-limpar-filtros');
     const listaPedidosEl = document.getElementById('lista-pedidos-admin');
-
     const btnExportarBackup = document.getElementById('btn-exportar-backup');
-    const btnAbrirTelaManual = document.getElementById('btn-abrir-pedido-manual');
-    const btnVoltarPainelManual = document.getElementById('btn-voltar-painel-manual');
-    const btnCancelarPedidoManual = document.getElementById('btn-cancelar-pedido-manual');
-    const formManual = document.getElementById('form-pedido-manual');
 
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     let mesAdmin = hoje.getMonth();
     let anoAdmin = hoje.getFullYear();
     let dataInspecionadaISO = null;
-
-    function abrirTelaPedidoManual() {
-      dashboard.hidden = true;
-      viewManual.hidden = false;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      const campoCliente = document.getElementById('man-cliente');
-      if (campoCliente) campoCliente.focus();
-    }
-
-    function voltarParaPainel() {
-      viewManual.hidden = true;
-      dashboard.hidden = false;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
 
     function atualizarKPIs() {
       const todos = PedidosBanco.listarTodos();
@@ -195,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
               ${telLimpo ? `<a href="${linkWppCliente}" target="_blank" rel="noopener" class="order-wpp-link">Chamar no WhatsApp ↗</a>` : ''}
             </div>
 
-            <div class="order-col order-col-wide">
+            <div class="order-col">
               <span class="order-col-title">Ficha de Produção</span>
               <strong>${p.bolo} ${p.fatias ? `(${p.fatias})` : ''}</strong>
               <span>Massa: <b>${p.massa}</b> • Recheio: <b>${p.recheio}</b></span>
@@ -423,48 +412,6 @@ document.addEventListener('DOMContentLoaded', () => {
       link.download = `backup-bigui-doces-${PedidosBanco.formatarDataISO(new Date())}.json`;
       link.click();
       URL.revokeObjectURL(url);
-    });
-
-    btnAbrirTelaManual.addEventListener('click', abrirTelaPedidoManual);
-    btnVoltarPainelManual.addEventListener('click', voltarParaPainel);
-    btnCancelarPedidoManual.addEventListener('click', voltarParaPainel);
-
-    formManual.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btnSubmitManual = formManual.querySelector('button[type="submit"]');
-      btnSubmitManual.disabled = true;
-      btnSubmitManual.textContent = 'Salvando no banco...';
-
-      const novoId = `MAN${Math.floor(1000 + Math.random() * 9000)}`;
-
-      const salvou = await PedidosBanco.registrarNovo({
-        id: novoId,
-        criadoEm: new Date().toISOString(),
-        cliente: document.getElementById('man-cliente').value.trim(),
-        whatsapp: document.getElementById('man-whatsapp').value.trim(),
-        dataRetirada: document.getElementById('man-data').value,
-        horarioRetirada: document.getElementById('man-horario').value,
-        bolo: document.getElementById('man-bolo').value.trim(),
-        fatias: '',
-        massa: document.getElementById('man-massa').value.trim(),
-        recheio: document.getElementById('man-recheio').value.trim(),
-        adicionais: [],
-        cobertura: document.getElementById('man-cobertura').value.trim(),
-        decoracao: 'Conforme combinado',
-        decoracaoObs: document.getElementById('man-obs').value.trim(),
-        pagamento: document.getElementById('man-pagamento').value,
-        total: Number(document.getElementById('man-total').value) || 0,
-        status: 'Confirmado'
-      });
-
-      btnSubmitManual.disabled = false;
-      btnSubmitManual.textContent = 'Salvar Pedido e Reservar Vaga';
-
-      if (!salvou) return;
-
-      formManual.reset();
-      voltarParaPainel();
-      atualizarTudo();
     });
 
     function atualizarTudo() {
