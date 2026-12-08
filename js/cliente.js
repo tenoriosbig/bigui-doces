@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   // =========================================================
   // LÓGICA DA PÁGINA 1 (index.html)
   // =========================================================
@@ -547,6 +547,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const gridHorarios = document.getElementById('grid-horarios');
     const btnP7Avancar = document.getElementById('btn-p7-avancar');
 
+    // Sincroniza com o Supabase antes de calcular vagas disponíveis
+    await PedidosBanco.sincronizar();
+
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
@@ -558,7 +561,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const [anoSalvo, mesSalvo, diaSalvo] = pedido.dataRetirada.split('-').map(Number);
       const dataSalvaObj = new Date(anoSalvo, mesSalvo - 1, diaSalvo);
       dataSalvaObj.setHours(0, 0, 0, 0);
-      if (dataSalvaObj < dataMinimaRetirada) {
+
+      const diaLotadoOuBloqueado =
+        PedidosBanco.contarPorData(pedido.dataRetirada) >= LIMITE_BOLOS_POR_DIA;
+
+      if (dataSalvaObj < dataMinimaRetirada || diaLotadoOuBloqueado) {
         pedido.dataRetirada = null;
         pedido.horarioRetirada = null;
         PedidoStorage.salvar(pedido);
@@ -925,7 +932,7 @@ document.addEventListener('DOMContentLoaded', () => {
       boxPedidoConfirmado.hidden = false;
     }
 
-    btnP8Finalizar.addEventListener('click', () => {
+    btnP8Finalizar.addEventListener('click', async () => {
       const nome = inputClienteNome.value.trim();
       const telefone = inputClienteWhatsapp.value.trim();
 
@@ -938,6 +945,23 @@ document.addEventListener('DOMContentLoaded', () => {
       if (telefone.replace(/\D/g, '').length < 10) {
         inputClienteWhatsapp.focus();
         alert('Por favor, informe um número de WhatsApp válido com DDD.');
+        return;
+      }
+
+      btnP8Finalizar.disabled = true;
+      btnP8Finalizar.textContent = 'Registrando pedido...';
+
+      // Confere vagas no banco em tempo real caso outro cliente tenha finalizado antes
+      await PedidosBanco.sincronizar();
+      const jaRegistrado = PedidosBanco.listarTodos().some(
+        (item) => item.id === pedido.pedidoIdConfirmado
+      );
+
+      if (!jaRegistrado && PedidosBanco.contarPorData(pedido.dataRetirada) >= LIMITE_BOLOS_POR_DIA) {
+        btnP8Finalizar.disabled = false;
+        btnP8Finalizar.textContent = 'Confirmar e enviar no WhatsApp';
+        alert('Ops! A última vaga para esta data acabou de ser preenchida. Vamos voltar ao calendário para você escolher outro dia.');
+        window.location.href = 'retirada.html';
         return;
       }
 
@@ -965,7 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? `Pix (${pedido.pixModo === '100' ? 'Valor Total 100%' : 'Sinal de 50%'} — ${formatarMoeda(valorPixEscolhido)})`
           : 'Cartão de Crédito (Solicitando link de pagamento)';
 
-      PedidosBanco.registrarNovo({
+      await PedidosBanco.registrarNovo({
         id: pedido.pedidoIdConfirmado,
         criadoEm: new Date().toISOString(),
         cliente: nome,
@@ -984,6 +1008,9 @@ document.addEventListener('DOMContentLoaded', () => {
         total: totalGeral,
         status: 'Aguardando Comprovante'
       });
+
+      btnP8Finalizar.disabled = false;
+      btnP8Finalizar.textContent = 'Confirmar e enviar no WhatsApp';
 
       tituloPedidoConfirmado.textContent = `Pedido #${pedido.pedidoIdConfirmado} registrado!`;
       boxPedidoConfirmado.hidden = false;

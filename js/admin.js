@@ -20,10 +20,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputSenha = document.getElementById('input-admin-senha');
   const loginErro = document.getElementById('admin-login-erro');
 
-  function mostrarPainel() {
+  async function mostrarPainel() {
     loginScreen.hidden = true;
     dashboard.hidden = false;
     btnAdminSair.hidden = false;
+
+    await PedidosBanco.sincronizar();
     iniciarPainelAdmin();
   }
 
@@ -102,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const statusSelecionado = filtroStatus.value;
       const dataFiltro = filtroDataRetirada.value;
 
-      let pedidos = PedidosBanco.listarTodos();
+      let pedidos = [...PedidosBanco.listarTodos()];
 
       pedidos.sort((a, b) => {
         const chaveA = `${a.dataRetirada || '9999-99-99'} ${a.horarioRetirada || '00:00'}`;
@@ -206,14 +208,17 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `;
 
-        card.querySelector('select').addEventListener('change', (e) => {
-          PedidosBanco.atualizarStatus(p.id, e.target.value);
+        card.querySelector('select').addEventListener('change', async (e) => {
+          const selectEl = e.target;
+          selectEl.disabled = true;
+          await PedidosBanco.atualizarStatus(p.id, selectEl.value);
+          selectEl.disabled = false;
           atualizarTudo();
         });
 
-        card.querySelector('.btn-delete-order').addEventListener('click', () => {
+        card.querySelector('.btn-delete-order').addEventListener('click', async () => {
           if (confirm(`Deseja realmente excluir o pedido #${p.id} de ${p.cliente}?`)) {
-            PedidosBanco.excluir(p.id);
+            await PedidosBanco.excluir(p.id);
             atualizarTudo();
           }
         });
@@ -333,9 +338,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    btnToggleBloqueioDia.addEventListener('click', () => {
+    btnToggleBloqueioDia.addEventListener('click', async () => {
       if (!dataInspecionadaISO) return;
-      PedidosBanco.alternarBloqueioData(dataInspecionadaISO);
+      btnToggleBloqueioDia.disabled = true;
+      await PedidosBanco.alternarBloqueioData(dataInspecionadaISO);
+      btnToggleBloqueioDia.disabled = false;
       inspecionarDia(dataInspecionadaISO);
       renderizarCalendarioAdmin();
     });
@@ -414,11 +421,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target === modalManual) modalManual.hidden = true;
     });
 
-    formManual.addEventListener('submit', (e) => {
+    formManual.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btnSubmitManual = formManual.querySelector('button[type="submit"]');
+      btnSubmitManual.disabled = true;
+      btnSubmitManual.textContent = 'Salvando...';
+
       const novoId = `MAN${Math.floor(1000 + Math.random() * 9000)}`;
 
-      PedidosBanco.registrarNovo({
+      await PedidosBanco.registrarNovo({
         id: novoId,
         criadoEm: new Date().toISOString(),
         cliente: document.getElementById('man-cliente').value.trim(),
@@ -437,6 +448,9 @@ document.addEventListener('DOMContentLoaded', () => {
         total: Number(document.getElementById('man-total').value) || 0,
         status: 'Confirmado'
       });
+
+      btnSubmitManual.disabled = false;
+      btnSubmitManual.textContent = 'Salvar Pedido e Reservar Vaga';
 
       formManual.reset();
       modalManual.hidden = true;
