@@ -137,7 +137,7 @@ const PedidosBanco = {
     }
 
     try {
-      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
       const [respPedidos, respBloqueios] = await Promise.all([
         fetch(`${baseUrl}/rest/v1/pedidos?select=*`, {
           headers: this._headers(),
@@ -219,7 +219,7 @@ const PedidosBanco = {
       return false;
     }
 
-    const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+    const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
     const vaiBloquear = !this.isDataBloqueada(dataISO);
 
     try {
@@ -259,7 +259,7 @@ const PedidosBanco = {
       return false;
     }
 
-    const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+    const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
     const registroComTimestamp = {
       criadoEm: new Date().toISOString(),
       ...pedidoConfirmado
@@ -297,7 +297,7 @@ const PedidosBanco = {
   async atualizarStatus(idPedido, novoStatus) {
     if (!this._isConfigurado()) return false;
 
-    const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+    const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
     try {
       const resp = await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
         method: 'PATCH',
@@ -323,7 +323,7 @@ const PedidosBanco = {
   async excluir(idPedido) {
     if (!this._isConfigurado()) return false;
 
-    const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+    const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
     try {
       const resp = await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
         method: 'DELETE',
