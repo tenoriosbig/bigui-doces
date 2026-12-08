@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lançar Pedido Manual — Bigui Doces</title>
+  <title>Gerenciar Pedido — Bigui Doces</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,17 +23,17 @@
     </div>
   </header>
 
-  <!-- TELA DEDICADA DE PEDIDO MANUAL -->
+  <!-- TELA DEDICADA DE LANÇAMENTO / EDIÇÃO -->
   <main class="manual-screen">
     <div class="manual-topbar-row">
       <a href="admin.html" class="btn-back">← Voltar para gestão de encomendas</a>
-      <span class="step-badge">Novo registro na agenda</span>
+      <span id="manual-badge" class="step-badge">Novo registro na agenda</span>
     </div>
 
     <div class="manual-card">
       <div class="manual-card-header">
-        <h1>Lançar Pedido Manual</h1>
-        <p>Registre encomendas feitas pelo WhatsApp ou presencialmente. O pedido será salvo direto no banco e descontará 1 vaga na data escolhida.</p>
+        <h1 id="manual-titulo">Lançar Pedido Manual</h1>
+        <p id="manual-subtitulo">Registre encomendas feitas pelo WhatsApp ou presencialmente. O pedido será salvo direto no banco e descontará 1 vaga na data escolhida.</p>
       </div>
 
       <form id="form-pedido-manual">
@@ -61,8 +61,13 @@
 
           <div class="manual-field">
             <label for="man-bolo">Tamanho / Formato do bolo *</label>
-            <input type="text" id="man-bolo" class="text-input-field" list="sugestoes-bolos" placeholder="Ex.: Redondo — P (15 fatias)" required>
+            <input type="text" id="man-bolo" class="text-input-field" list="sugestoes-bolos" placeholder="Ex.: Redondo — P" required>
             <datalist id="sugestoes-bolos"></datalist>
+          </div>
+
+          <div class="manual-field">
+            <label for="man-fatias">Rendimento / Fatias</label>
+            <input type="text" id="man-fatias" class="text-input-field" placeholder="Ex.: 15 fatias">
           </div>
 
           <div class="manual-field">
@@ -83,6 +88,11 @@
           </div>
 
           <div class="manual-field">
+            <label for="man-adicionais">Adicionais (separados por vírgula)</label>
+            <input type="text" id="man-adicionais" class="text-input-field" placeholder="Ex.: Morango, Nutella">
+          </div>
+
+          <div class="manual-field">
             <label for="man-cobertura">Cobertura *</label>
             <input type="text" id="man-cobertura" class="text-input-field" list="sugestoes-coberturas" placeholder="Ex.: Chantilly Branco" required>
             <datalist id="sugestoes-coberturas">
@@ -90,6 +100,18 @@
               <option value="Chantilly Colorido"></option>
               <option value="Ganache"></option>
               <option value="Sem cobertura (Naked)"></option>
+            </datalist>
+          </div>
+
+          <div class="manual-field">
+            <label for="man-decoracao">Decoração</label>
+            <input type="text" id="man-decoracao" class="text-input-field" list="sugestoes-decoracoes" placeholder="Ex.: Acabamento Liso ou Topo Personalizado">
+            <datalist id="sugestoes-decoracoes">
+              <option value="Acabamento Liso"></option>
+              <option value="Morangos Frescos"></option>
+              <option value="Drip Cake (Calda escorrendo)"></option>
+              <option value="Confeitos / Granulados"></option>
+              <option value="Topo de Bolo / Personalizada"></option>
             </datalist>
           </div>
 
@@ -104,11 +126,14 @@
           </div>
 
           <div class="manual-field">
-            <label for="man-status">Status inicial</label>
+            <label for="man-status">Status do pedido</label>
             <select id="man-status" class="text-input-field">
               <option value="Confirmado">Confirmado</option>
               <option value="Aguardando Comprovante">Aguardando Comprovante</option>
               <option value="Em Produção">Em Produção</option>
+              <option value="Pronto para Retirada">Pronto para Retirada</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Cancelado">Cancelado</option>
             </select>
           </div>
 
@@ -118,8 +143,8 @@
           </div>
 
           <div class="manual-field manual-col-full">
-            <label for="man-obs">Observações de decoração / tema / adicionais</label>
-            <textarea id="man-obs" class="text-input-field" rows="3" placeholder="Ex.: Adicional de morango, topo personalizado tema Safari, escrito Parabéns Lucas..."></textarea>
+            <label for="man-obs">Observações de decoração / tema</label>
+            <textarea id="man-obs" class="text-input-field" rows="3" placeholder="Ex.: Topo personalizado tema Safari, escrito Parabéns Lucas..."></textarea>
           </div>
         </div>
 
