@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const loginScreen = document.getElementById('admin-login-screen');
   const dashboard = document.getElementById('admin-dashboard');
+  const viewManual = document.getElementById('view-pedido-manual');
   const btnAdminSair = document.getElementById('btn-admin-sair');
   const formLogin = document.getElementById('form-admin-login');
   const inputSenha = document.getElementById('input-admin-senha');
@@ -22,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function mostrarPainel() {
     loginScreen.hidden = true;
+    if (viewManual) viewManual.hidden = true;
     dashboard.hidden = false;
     btnAdminSair.hidden = false;
 
@@ -67,9 +69,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const listaPedidosEl = document.getElementById('lista-pedidos-admin');
 
     const btnExportarBackup = document.getElementById('btn-exportar-backup');
-    const btnAbrirModalManual = document.getElementById('btn-abrir-pedido-manual');
-    const modalManual = document.getElementById('modal-pedido-manual');
-    const btnFecharModalManual = document.getElementById('btn-fechar-modal-manual');
+    const btnAbrirTelaManual = document.getElementById('btn-abrir-pedido-manual');
+    const btnVoltarPainelManual = document.getElementById('btn-voltar-painel-manual');
+    const btnCancelarPedidoManual = document.getElementById('btn-cancelar-pedido-manual');
     const formManual = document.getElementById('form-pedido-manual');
 
     const hoje = new Date();
@@ -77,6 +79,20 @@ document.addEventListener('DOMContentLoaded', () => {
     let mesAdmin = hoje.getMonth();
     let anoAdmin = hoje.getFullYear();
     let dataInspecionadaISO = null;
+
+    function abrirTelaPedidoManual() {
+      dashboard.hidden = true;
+      viewManual.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const campoCliente = document.getElementById('man-cliente');
+      if (campoCliente) campoCliente.focus();
+    }
+
+    function voltarParaPainel() {
+      viewManual.hidden = true;
+      dashboard.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     function atualizarKPIs() {
       const todos = PedidosBanco.listarTodos();
@@ -409,27 +425,19 @@ document.addEventListener('DOMContentLoaded', () => {
       URL.revokeObjectURL(url);
     });
 
-    btnAbrirModalManual.addEventListener('click', () => {
-      modalManual.hidden = false;
-    });
-
-    btnFecharModalManual.addEventListener('click', () => {
-      modalManual.hidden = true;
-    });
-
-    modalManual.addEventListener('click', (e) => {
-      if (e.target === modalManual) modalManual.hidden = true;
-    });
+    btnAbrirTelaManual.addEventListener('click', abrirTelaPedidoManual);
+    btnVoltarPainelManual.addEventListener('click', voltarParaPainel);
+    btnCancelarPedidoManual.addEventListener('click', voltarParaPainel);
 
     formManual.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btnSubmitManual = formManual.querySelector('button[type="submit"]');
       btnSubmitManual.disabled = true;
-      btnSubmitManual.textContent = 'Salvando...';
+      btnSubmitManual.textContent = 'Salvando no banco...';
 
       const novoId = `MAN${Math.floor(1000 + Math.random() * 9000)}`;
 
-      await PedidosBanco.registrarNovo({
+      const salvou = await PedidosBanco.registrarNovo({
         id: novoId,
         criadoEm: new Date().toISOString(),
         cliente: document.getElementById('man-cliente').value.trim(),
@@ -452,8 +460,10 @@ document.addEventListener('DOMContentLoaded', () => {
       btnSubmitManual.disabled = false;
       btnSubmitManual.textContent = 'Salvar Pedido e Reservar Vaga';
 
+      if (!salvou) return;
+
       formManual.reset();
-      modalManual.hidden = true;
+      voltarParaPainel();
       atualizarTudo();
     });
 
@@ -465,6 +475,23 @@ document.addEventListener('DOMContentLoaded', () => {
         inspecionarDia(dataInspecionadaISO);
       }
     }
+
+    async function sincronizarEAtualizar() {
+      await PedidosBanco.sincronizar();
+      atualizarTudo();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !dashboard.hidden) {
+        sincronizarEAtualizar();
+      }
+    });
+
+    setInterval(() => {
+      if (!document.hidden && !dashboard.hidden) {
+        sincronizarEAtualizar();
+      }
+    }, 15000);
 
     atualizarTudo();
   }
