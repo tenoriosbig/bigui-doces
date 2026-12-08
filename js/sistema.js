@@ -58,12 +58,10 @@ const PixBrCode = {
   }
 };
 
-// Banco de dados na nuvem (Supabase) com cache local sincronizado
+// Banco de dados 100% na nuvem (Supabase)
 const PedidosBanco = {
-  CHAVE_LISTA: 'bigui_doces_pedidos_confirmados_v2',
-  CHAVE_BLOQUEIOS: 'bigui_doces_datas_bloqueadas_v1',
-  _cachePedidos: null,
-  _cacheBloqueios: null,
+  _pedidos: [],
+  _bloqueios: [],
 
   _isConfigurado() {
     return (
@@ -134,31 +132,41 @@ const PedidosBanco = {
 
   async sincronizar() {
     if (!this._isConfigurado()) {
-      this._cachePedidos = this.listarTodos();
-      this._cacheBloqueios = this.listarDatasBloqueadas();
-      return;
+      console.error('SUPABASE_CONFIG não configurado em js/dados.js');
+      return false;
     }
 
     try {
       const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
       const [respPedidos, respBloqueios] = await Promise.all([
-        fetch(`${baseUrl}/rest/v1/pedidos?select=*`, { headers: this._headers() }),
-        fetch(`${baseUrl}/rest/v1/datas_bloqueadas?select=data_iso`, { headers: this._headers() })
+        fetch(`${baseUrl}/rest/v1/pedidos?select=*`, {
+          headers: this._headers(),
+          cache: 'no-store'
+        }),
+        fetch(`${baseUrl}/rest/v1/datas_bloqueadas?select=data_iso`, {
+          headers: this._headers(),
+          cache: 'no-store'
+        })
       ]);
 
-      if (respPedidos.ok) {
-        const rows = await respPedidos.json();
-        this._cachePedidos = rows.map((r) => this._doBanco(r));
-        localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(this._cachePedidos));
+      if (!respPedidos.ok) {
+        const erroTxt = await respPedidos.text();
+        console.error('Erro Supabase GET pedidos:', respPedidos.status, erroTxt);
+        return false;
       }
+
+      const rows = await respPedidos.json();
+      this._pedidos = rows.map((r) => this._doBanco(r));
 
       if (respBloqueios.ok) {
         const rowsBloq = await respBloqueios.json();
-        this._cacheBloqueios = rowsBloq.map((b) => b.data_iso);
-        localStorage.setItem(this.CHAVE_BLOQUEIOS, JSON.stringify(this._cacheBloqueios));
+        this._bloqueios = rowsBloq.map((b) => b.data_iso);
       }
+
+      return true;
     } catch (erro) {
-      console.error('Erro ao sincronizar com Supabase:', erro);
+      console.error('Falha de rede ao consultar o Supabase:', erro);
+      return false;
     }
   },
 
@@ -185,135 +193,159 @@ const PedidosBanco = {
   },
 
   listarTodos() {
-    if (Array.isArray(this._cachePedidos)) {
-      return this._cachePedidos;
-    }
-    try {
-      return JSON.parse(localStorage.getItem(this.CHAVE_LISTA)) || [];
-    } catch {
-      return [];
-    }
+    return this._pedidos;
   },
 
   listarDatasBloqueadas() {
-    if (Array.isArray(this._cacheBloqueios)) {
-      return this._cacheBloqueios;
-    }
-    try {
-      return JSON.parse(localStorage.getItem(this.CHAVE_BLOQUEIOS)) || [];
-    } catch {
-      return [];
-    }
+    return this._bloqueios;
   },
 
   isDataBloqueada(dataISO) {
-    return this.listarDatasBloqueadas().includes(dataISO);
-  },
-
-  async alternarBloqueioData(dataISO) {
-    const bloqueadas = [...this.listarDatasBloqueadas()];
-    const idx = bloqueadas.indexOf(dataISO);
-    const vaiBloquear = idx < 0;
-
-    if (vaiBloquear) {
-      bloqueadas.push(dataISO);
-    } else {
-      bloqueadas.splice(idx, 1);
-    }
-
-    this._cacheBloqueios = bloqueadas;
-    localStorage.setItem(this.CHAVE_BLOQUEIOS, JSON.stringify(bloqueadas));
-
-    if (this._isConfigurado()) {
-      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
-      if (vaiBloquear) {
-        await fetch(`${baseUrl}/rest/v1/datas_bloqueadas`, {
-          method: 'POST',
-          headers: this._headers('resolution=ignore-duplicates'),
-          body: JSON.stringify({ data_iso: dataISO })
-        });
-      } else {
-        await fetch(`${baseUrl}/rest/v1/datas_bloqueadas?data_iso=eq.${encodeURIComponent(dataISO)}`, {
-          method: 'DELETE',
-          headers: this._headers()
-        });
-      }
-    }
-
-    return vaiBloquear;
+    return this._bloqueios.includes(dataISO);
   },
 
   contarPorData(dataISO) {
     if (this.isDataBloqueada(dataISO)) {
       return LIMITE_BOLOS_POR_DIA;
     }
-    return this.listarTodos().filter(
+    return this._pedidos.filter(
       (p) => p.dataRetirada === dataISO && p.status !== 'Cancelado'
     ).length;
   },
 
+  async alternarBloqueioData(dataISO) {
+    if (!this._isConfigurado()) {
+      alert('Banco de dados Supabase não configurado em js/dados.js.');
+      return false;
+    }
+
+    const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+    const vaiBloquear = !this.isDataBloqueada(dataISO);
+
+    try {
+      const resp = vaiBloquear
+        ? await fetch(`${baseUrl}/rest/v1/datas_bloqueadas`, {
+            method: 'POST',
+            headers: this._headers('resolution=ignore-duplicates'),
+            body: JSON.stringify({ data_iso: dataISO })
+          })
+        : await fetch(`${baseUrl}/rest/v1/datas_bloqueadas?data_iso=eq.${encodeURIComponent(dataISO)}`, {
+            method: 'DELETE',
+            headers: this._headers()
+          });
+
+      if (!resp.ok) {
+        const erroTxt = await resp.text();
+        alert(`Erro ao atualizar data no Supabase (${resp.status}): ${erroTxt}`);
+        return false;
+      }
+
+      if (vaiBloquear) {
+        this._bloqueios.push(dataISO);
+      } else {
+        this._bloqueios = this._bloqueios.filter((d) => d !== dataISO);
+      }
+
+      return true;
+    } catch (erro) {
+      alert('Sem conexão com o banco de dados. Tente novamente.');
+      return false;
+    }
+  },
+
   async registrarNovo(pedidoConfirmado) {
-    const lista = [...this.listarTodos()];
+    if (!this._isConfigurado()) {
+      alert('Banco de dados Supabase não configurado em js/dados.js.');
+      return false;
+    }
+
+    const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
     const registroComTimestamp = {
       criadoEm: new Date().toISOString(),
       ...pedidoConfirmado
     };
 
-    const existenteIdx = lista.findIndex((item) => item.id === registroComTimestamp.id);
-    if (existenteIdx >= 0) {
-      lista[existenteIdx] = registroComTimestamp;
-    } else {
-      lista.push(registroComTimestamp);
-    }
-
-    this._cachePedidos = lista;
-    localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(lista));
-
-    if (this._isConfigurado()) {
-      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
-      await fetch(`${baseUrl}/rest/v1/pedidos`, {
+    try {
+      const resp = await fetch(`${baseUrl}/rest/v1/pedidos`, {
         method: 'POST',
         headers: this._headers('resolution=merge-duplicates,return=representation'),
         body: JSON.stringify(this._paraBanco(registroComTimestamp))
       });
+
+      if (!resp.ok) {
+        const erroTxt = await resp.text();
+        console.error('Erro Supabase POST pedidos:', resp.status, erroTxt);
+        alert(`Não foi possível salvar o pedido no banco (${resp.status}). Detalhe: ${erroTxt}`);
+        return false;
+      }
+
+      const existenteIdx = this._pedidos.findIndex((item) => item.id === registroComTimestamp.id);
+      if (existenteIdx >= 0) {
+        this._pedidos[existenteIdx] = registroComTimestamp;
+      } else {
+        this._pedidos.push(registroComTimestamp);
+      }
+
+      return true;
+    } catch (erro) {
+      console.error('Falha de rede ao salvar pedido:', erro);
+      alert('Erro de conexão ao salvar o pedido no banco. Verifique sua internet e tente novamente.');
+      return false;
     }
   },
 
   async atualizarStatus(idPedido, novoStatus) {
-    const lista = [...this.listarTodos()];
-    const alvo = lista.find((item) => item.id === idPedido);
-    if (!alvo) return;
-    alvo.status = novoStatus;
+    if (!this._isConfigurado()) return false;
 
-    this._cachePedidos = lista;
-    localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(lista));
-
-    if (this._isConfigurado()) {
-      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
-      await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
+    const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+    try {
+      const resp = await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
         method: 'PATCH',
         headers: this._headers(),
         body: JSON.stringify({ status: novoStatus })
       });
+
+      if (!resp.ok) {
+        const erroTxt = await resp.text();
+        alert(`Erro ao atualizar status no banco (${resp.status}): ${erroTxt}`);
+        return false;
+      }
+
+      const alvo = this._pedidos.find((item) => item.id === idPedido);
+      if (alvo) alvo.status = novoStatus;
+      return true;
+    } catch {
+      alert('Erro de conexão ao atualizar o status.');
+      return false;
     }
   },
 
   async excluir(idPedido) {
-    const listaAtualizada = this.listarTodos().filter((item) => item.id !== idPedido);
-    this._cachePedidos = listaAtualizada;
-    localStorage.setItem(this.CHAVE_LISTA, JSON.stringify(listaAtualizada));
+    if (!this._isConfigurado()) return false;
 
-    if (this._isConfigurado()) {
-      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
-      await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
+    const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+    try {
+      const resp = await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
         method: 'DELETE',
         headers: this._headers()
       });
+
+      if (!resp.ok) {
+        const erroTxt = await resp.text();
+        alert(`Erro ao excluir pedido no banco (${resp.status}): ${erroTxt}`);
+        return false;
+      }
+
+      this._pedidos = this._pedidos.filter((item) => item.id !== idPedido);
+      return true;
+    } catch {
+      alert('Erro de conexão ao excluir o pedido.');
+      return false;
     }
   }
 };
 
-// Persistência do rascunho atual durante as etapas do cliente
+// Persistência do rascunho atual durante as etapas do cliente (somente enquanto monta o bolo)
 const PedidoStorage = {
   CHAVE: 'bigui_doces_pedido_v1',
 
