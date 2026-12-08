@@ -1,6 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
   const CHAVE_SESSAO_ADMIN = 'bigui_doces_admin_logado';
 
+  const CONFIG_PAINEL = typeof ADMIN_CONFIG !== 'undefined' ? ADMIN_CONFIG : {
+    senhaAcesso: 'bigui2026',
+    statusDisponiveis: [
+      'Aguardando Comprovante',
+      'Confirmado',
+      'Em Produção',
+      'Pronto para Retirada',
+      'Entregue',
+      'Cancelado'
+    ]
+  };
+
   const loginScreen = document.getElementById('admin-login-screen');
   const dashboard = document.getElementById('admin-dashboard');
   const btnAdminSair = document.getElementById('btn-admin-sair');
@@ -21,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   formLogin.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (inputSenha.value === ADMIN_CONFIG.senhaAcesso) {
+    if (inputSenha.value.trim() === CONFIG_PAINEL.senhaAcesso) {
       sessionStorage.setItem(CHAVE_SESSAO_ADMIN, '1');
       loginErro.hidden = true;
       mostrarPainel();
@@ -58,7 +70,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnFecharModalManual = document.getElementById('btn-fechar-modal-manual');
     const formManual = document.getElementById('form-pedido-manual');
 
-    // Estado do calendário do admin
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     let mesAdmin = hoje.getMonth();
@@ -93,7 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let pedidos = PedidosBanco.listarTodos();
 
-      // Ordena pela data de retirada mais próxima (e depois pelo horário)
       pedidos.sort((a, b) => {
         const chaveA = `${a.dataRetirada || '9999-99-99'} ${a.horarioRetirada || '00:00'}`;
         const chaveB = `${b.dataRetirada || '9999-99-99'} ${b.horarioRetirada || '00:00'}`;
@@ -142,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? `https://wa.me/55${telLimpo.replace(/^55/, '')}?text=${encodeURIComponent(`Olá, ${p.cliente}! Aqui é da Bigui Doces sobre o seu pedido #${p.id}.`)}`
           : '#';
 
-        const optionsStatus = ADMIN_CONFIG.statusDisponiveis
+        const optionsStatus = CONFIG_PAINEL.statusDisponiveis
           .map((st) => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`)
           .join('');
 
@@ -212,9 +222,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // =========================================================
-    // ABA 2: CALENDÁRIO DO ADMIN & BLOQUEIO DE DATAS
-    // =========================================================
     const adminCalPrev = document.getElementById('admin-cal-prev');
     const adminCalNext = document.getElementById('admin-cal-next');
     const adminCalTitulo = document.getElementById('admin-cal-titulo');
@@ -351,7 +358,6 @@ document.addEventListener('DOMContentLoaded', () => {
       renderizarCalendarioAdmin();
     });
 
-    // Alternância de Abas
     tabButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         tabButtons.forEach((b) => {
@@ -371,7 +377,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Filtros
     filtroBusca.addEventListener('input', renderizarPedidos);
     filtroStatus.addEventListener('change', renderizarPedidos);
     filtroDataRetirada.addEventListener('change', renderizarPedidos);
@@ -382,7 +387,6 @@ document.addEventListener('DOMContentLoaded', () => {
       renderizarPedidos();
     });
 
-    // Exportar Backup JSON
     btnExportarBackup.addEventListener('click', () => {
       const dadosBackup = {
         exportadoEm: new Date().toISOString(),
@@ -398,7 +402,6 @@ document.addEventListener('DOMContentLoaded', () => {
       URL.revokeObjectURL(url);
     });
 
-    // Modal de Pedido Manual
     btnAbrirModalManual.addEventListener('click', () => {
       modalManual.hidden = false;
     });
