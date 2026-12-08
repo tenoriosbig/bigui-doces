@@ -67,10 +67,17 @@ const PedidosBanco = {
     return (
       typeof SUPABASE_CONFIG !== 'undefined' &&
       SUPABASE_CONFIG.url &&
-      SUPABASE_CONFIG.url.startsWith('http') &&
+      SUPABASE_CONFIG.url.trim().startsWith('http') &&
       SUPABASE_CONFIG.anonKey &&
       !SUPABASE_CONFIG.anonKey.includes('COLE_AQUI')
     );
+  },
+
+  _baseUrl() {
+    return SUPABASE_CONFIG.url
+      .trim()
+      .replace(/\/rest\/v1\/?$/i, '')
+      .replace(/\/$/, '');
   },
 
   _headers(prefer = '') {
@@ -136,8 +143,9 @@ const PedidosBanco = {
       return false;
     }
 
+    const baseUrl = this._baseUrl();
+
     try {
-      const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
       const [respPedidos, respBloqueios] = await Promise.all([
         fetch(`${baseUrl}/rest/v1/pedidos?select=*`, {
           headers: this._headers(),
@@ -219,7 +227,7 @@ const PedidosBanco = {
       return false;
     }
 
-    const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
+    const baseUrl = this._baseUrl();
     const vaiBloquear = !this.isDataBloqueada(dataISO);
 
     try {
@@ -248,7 +256,7 @@ const PedidosBanco = {
 
       return true;
     } catch (erro) {
-      alert('Sem conexão com o banco de dados. Tente novamente.');
+      alert(`Falha de rede (${erro.message}) ao atualizar data em: ${baseUrl}`);
       return false;
     }
   },
@@ -259,7 +267,7 @@ const PedidosBanco = {
       return false;
     }
 
-    const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
+    const baseUrl = this._baseUrl();
     const registroComTimestamp = {
       criadoEm: new Date().toISOString(),
       ...pedidoConfirmado
@@ -275,7 +283,7 @@ const PedidosBanco = {
       if (!resp.ok) {
         const erroTxt = await resp.text();
         console.error('Erro Supabase POST pedidos:', resp.status, erroTxt);
-        alert(`Não foi possível salvar o pedido no banco (${resp.status}). Detalhe: ${erroTxt}`);
+        alert(`Erro do Supabase (${resp.status}): ${erroTxt}`);
         return false;
       }
 
@@ -289,7 +297,7 @@ const PedidosBanco = {
       return true;
     } catch (erro) {
       console.error('Falha de rede ao salvar pedido:', erro);
-      alert('Erro de conexão ao salvar o pedido no banco. Verifique sua internet e tente novamente.');
+      alert(`Falha de rede (${erro.message}) ao tentar acessar: ${baseUrl}`);
       return false;
     }
   },
@@ -297,7 +305,7 @@ const PedidosBanco = {
   async atualizarStatus(idPedido, novoStatus) {
     if (!this._isConfigurado()) return false;
 
-    const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
+    const baseUrl = this._baseUrl();
     try {
       const resp = await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
         method: 'PATCH',
@@ -314,8 +322,8 @@ const PedidosBanco = {
       const alvo = this._pedidos.find((item) => item.id === idPedido);
       if (alvo) alvo.status = novoStatus;
       return true;
-    } catch {
-      alert('Erro de conexão ao atualizar o status.');
+    } catch (erro) {
+      alert(`Falha de rede (${erro.message}) ao atualizar o status.`);
       return false;
     }
   },
@@ -323,7 +331,7 @@ const PedidosBanco = {
   async excluir(idPedido) {
     if (!this._isConfigurado()) return false;
 
-    const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
+    const baseUrl = this._baseUrl();
     try {
       const resp = await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
         method: 'DELETE',
@@ -338,8 +346,8 @@ const PedidosBanco = {
 
       this._pedidos = this._pedidos.filter((item) => item.id !== idPedido);
       return true;
-    } catch {
-      alert('Erro de conexão ao excluir o pedido.');
+    } catch (erro) {
+      alert(`Falha de rede (${erro.message}) ao excluir o pedido.`);
       return false;
     }
   }
