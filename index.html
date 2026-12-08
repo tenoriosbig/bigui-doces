@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bigui Doces — O bolo da sua festa, montado por você</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- Cabeçalho com Logo no Canto Esquerdo -->
+  <header class="topbar">
+    <a href="index.html" class="brand" aria-label="Bigui Doces - Voltar ao Início">
+      <img src="BIGUI.png" alt="Bigui Doces" class="brand-logo" />
+    </a>
+  </header>
+
+  <!-- PÁGINA 1: Tela Inicial -->
+  <main id="pagina-1" class="hero-container">
+    <section class="hero-left" aria-label="Ilustração de bolo artesanal">
+      <div class="cake-stage">
+        <div class="cake-glow"></div>
+
+        <svg
+          class="hero-cake-svg"
+          viewBox="0 0 420 400"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Desenho de bolo confeitado em camadas sobre prato de pedestal"
+        >
+          <ellipse cx="210" cy="368" rx="125" ry="12" fill="#E8DDD0" />
+          <path d="M188 316H232L242 356H178L188 316Z" fill="#EFE6DA" stroke="#3D231A" stroke-width="2.5" />
+          <rect x="155" y="354" width="110" height="11" rx="5.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+          <rect x="92" y="305" width="236" height="13" rx="6.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+
+          <rect x="115" y="218" width="190" height="87" rx="14" fill="#FFF7EE" stroke="#3D231A" stroke-width="2.5" />
+          <path d="M117 259H303" stroke="#E7C9A9" stroke-width="5" stroke-dasharray="10 6" />
+          <path
+            d="M115 228C115 221 121 218 128 218H292C299 218 305 221 305 228V236C305 242 297 244 294 238C291 232 284 233 282 243C280 253 270 253 268 242C266 233 257 233 254 247C251 259 240 259 238 245C236 234 225 234 222 241C219 248 209 248 206 240C203 232 193 233 190 249C187 262 176 261 174 246C172 234 162 234 159 242C156 249 146 248 144 239C142 232 133 232 130 244C127 253 115 251 115 241V228Z"
+            fill="#E88D86"
+            stroke="#3D231A"
+            stroke-width="2.2"
+          />
+
+          <rect x="145" y="138" width="130" height="80" rx="13" fill="#FFFDF9" stroke="#3D231A" stroke-width="2.5" />
+          <path d="M147 177H273" stroke="#E7C9A9" stroke-width="4.5" stroke-dasharray="8 5" />
+          <path
+            d="M145 148C145 141 151 138 158 138H262C269 138 275 141 275 148V156C275 162 267 163 264 157C261 151 253 152 250 165C247 175 237 174 235 162C233 152 223 152 220 160C217 167 207 167 204 158C201 150 191 151 188 166C185 178 174 177 172 163C170 152 160 152 157 159C154 165 145 163 145 155V148Z"
+            fill="#6B3E2E"
+            stroke="#3D231A"
+            stroke-width="2.2"
+          />
+
+          <circle cx="172" cy="134" r="11" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.2" />
+          <circle cx="248" cy="134" r="11" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.2" />
+
+          <path
+            d="M210 104C220 104 226 112 223 123C220 132 214 138 210 138C206 138 200 132 197 123C194 112 200 104 210 104Z"
+            fill="#C85A53"
+            stroke="#3D231A"
+            stroke-width="2.2"
+          />
+          <path d="M201 105C205 100 215 100 219 105L210 109L201 105Z" fill="#5D8A58" stroke="#3D231A" stroke-width="1.8" />
+
+          <rect x="206" y="72" width="8" height="28" rx="3" fill="#F6D58E" stroke="#3D231A" stroke-width="2" />
+          <path
+            d="M210 52C214 58 216 63 210 68C204 63 206 58 210 52Z"
+            fill="#F29F38"
+            stroke="#3D231A"
+            stroke-width="1.8"
+          />
+
+          <circle cx="96" cy="148" r="4" fill="#D49A42" />
+          <circle cx="326" cy="172" r="5" fill="#E88D86" />
+          <circle cx="108" cy="196" r="3" fill="#C85A53" />
+          <circle cx="316" cy="132" r="3.5" fill="#D49A42" />
+        </svg>
+      </div>
+    </section>
+
+    <section class="hero-right">
+      <span class="hero-eyebrow">Feito sob encomenda para o seu momento</span>
+
+      <h1 class="hero-title">
+        O bolo da sua festa,<br />
+        <span class="hero-title-accent">montado por você.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        Escolha o formato, o tamanho ideal para os seus convidados, a massa, o recheio e a cobertura em poucos cliques.
+      </p>
+
+      <div class="hero-actions">
+        <button type="button" id="btn-montar-bolo" class="btn-primary">
+          <span>Montar o meu bolo</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-bolos-casa" class="btn-secondary-link">
+          Ver os bolos da casa
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Rápido: Bolos da Casa -->
+  <div id="modal-bolos-casa" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Cardápio Base</span>
+          <h2 id="modal-titulo">Bolos da Casa — Bigui Doces</h2>
+        </div>
+        <button type="button" id="btn-fechar-modal" class="btn-close" aria-label="Fechar janela">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="catalog-group">
+          <h3>Linha Redonda &amp; Especiais</h3>
+          <ul class="price-list">
+            <li><span>Bento Cake</span><strong>R$ 35,00</strong></li>
+            <li><span>Bolo Redondo PP</span><strong>R$ 75,00</strong></li>
+            <li><span>Bolo Redondo P</span><strong>R$ 125,00</strong></li>
+            <li><span>Bolo Redondo M</span><strong>R$ 180,00</strong></li>
+            <li><span>Bolo Redondo G</span><strong>R$ 270,00</strong></li>
+          </ul>
+        </div>
+
+        <div class="catalog-group">
+          <h3>Linha Retangular &amp; Long Cake</h3>
+          <ul class="price-list">
+            <li><span>Bolo Retangular P</span><strong>R$ 180,00</strong></li>
+            <li><span>Bolo Retangular M</span><strong>R$ 240,00</strong></li>
+            <li><span>Bolo Retangular G</span><strong>R$ 310,00</strong></li>
+            <li><span>Bolo Long Cake</span><strong>R$ 310,00</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-modal-montar" class="btn-primary btn-full">
+          Personalizar o meu agora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/dados.js"></script>
+  <script src="js/sistema.js"></script>
+  <script src="js/cliente.js"></script>
+</body>
+</html>

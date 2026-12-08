@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bigui Doces — Escolha a Cobertura</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- Cabeçalho com Logo no Canto Esquerdo -->
+  <header class="topbar">
+    <a href="index.html" class="brand" aria-label="Bigui Doces - Voltar ao Início">
+      <img src="BIGUI.png" alt="Bigui Doces" class="brand-logo" />
+    </a>
+  </header>
+
+  <!-- PÁGINA 5: Escolha da Cobertura -->
+  <main id="pagina-5" class="builder-container">
+    <!-- Lado Esquerdo: Suporte com o Bolo e Cobertura Dinâmica -->
+    <section class="builder-left" aria-label="Pré-visualização do bolo com cobertura">
+      <div class="builder-cake-stage">
+        <div class="cake-glow"></div>
+
+        <svg
+          id="cake-preview-svg"
+          class="builder-cake-svg"
+          viewBox="0 0 420 380"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Suporte e pré-visualização da cobertura do bolo"
+        >
+          <ellipse cx="210" cy="348" rx="135" ry="12" fill="#E8DDD0" />
+
+          <!-- Suporte / Boleira -->
+          <g id="svg-suporte">
+            <path d="M188 296H232L242 336H178L188 296Z" fill="#EFE6DA" stroke="#3D231A" stroke-width="2.5" />
+            <rect x="155" y="334" width="110" height="11" rx="5.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+            <rect x="78" y="285" width="264" height="13" rx="6.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+          </g>
+
+          <!-- Corpo Interno do Bolo (visível em Sem Cobertura / Naked Cake) -->
+          <g id="svg-bolo-corpo" opacity="1">
+            <rect
+              id="svg-bolo-base"
+              x="135"
+              y="195"
+              width="150"
+              height="90"
+              rx="14"
+              fill="#F7E6C4"
+              stroke="#3D231A"
+              stroke-width="2.5"
+            />
+            <ellipse
+              id="svg-bolo-topo-elipse"
+              cx="210"
+              cy="197"
+              rx="75"
+              ry="12"
+              fill="#FFF4DD"
+              stroke="#3D231A"
+              stroke-width="2"
+            />
+            <line
+              id="svg-linha-camada-1"
+              x1="138"
+              y1="226"
+              x2="282"
+              y2="226"
+              stroke="#D8B88E"
+              stroke-width="3"
+              stroke-dasharray="7 5"
+            />
+            <line
+              id="svg-linha-camada-2"
+              x1="138"
+              y1="256"
+              x2="282"
+              y2="256"
+              stroke="#D8B88E"
+              stroke-width="3"
+              stroke-dasharray="7 5"
+            />
+            <rect
+              id="svg-recheio-camada-1"
+              x="137"
+              y="222"
+              width="146"
+              height="8"
+              rx="3"
+              fill="#4B281B"
+              opacity="0"
+            />
+            <rect
+              id="svg-recheio-camada-2"
+              x="137"
+              y="252"
+              width="146"
+              height="8"
+              rx="3"
+              fill="#4B281B"
+              opacity="0"
+            />
+            <g id="svg-adicionais-detalhes"></g>
+          </g>
+
+          <!-- Camada Externa de Cobertura (Chantilly ou Ganache) -->
+          <g id="svg-cobertura-corpo" opacity="0" style="transition: opacity 0.25s ease;">
+            <rect
+              id="svg-cobertura-base"
+              x="133"
+              y="193"
+              width="154"
+              height="92"
+              rx="16"
+              fill="#FFFDF9"
+              stroke="#3D231A"
+              stroke-width="2.5"
+              style="transition: fill 0.25s ease;"
+            />
+            <ellipse
+              id="svg-cobertura-topo-elipse"
+              cx="210"
+              cy="195"
+              rx="77"
+              ry="12"
+              fill="#FFFFFF"
+              stroke="#3D231A"
+              stroke-width="2"
+              style="transition: fill 0.25s ease;"
+            />
+            <!-- Detalhe de brilho/acabamento suave -->
+            <line
+              id="svg-cobertura-brilho"
+              x1="145"
+              y1="212"
+              x2="145"
+              y2="270"
+              stroke="rgba(255,255,255,0.45)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Resumo Abaixo do Bolo -->
+      <div class="stage-summary">
+        <span class="summary-label" id="p5-resumo-titulo">Bolo Redondo P</span>
+        <span class="summary-batter" id="p5-resumo-detalhes">Massa Branca • Brigadeiro</span>
+        <span class="summary-sub" id="p5-resumo-cobertura"></span>
+        <strong class="summary-price" id="p5-preco-display">R$ 125,00</strong>
+      </div>
+    </section>
+
+    <!-- Lado Direito: Opções da Etapa 4 de 7 -->
+    <section class="builder-right">
+      <div class="step-header">
+        <a href="recheio.html" class="btn-back" aria-label="Voltar para recheio">← Recheio</a>
+        <span class="step-badge">4 de 7</span>
+      </div>
+
+      <h2 class="step-title">Qual cobertura?</h2>
+
+      <!-- 3 Opções de Cobertura -->
+      <div class="field-group">
+        <span class="field-label">3 Tipos</span>
+        <div class="option-grid" id="grid-coberturas">
+          <button type="button" class="option-card" data-cobertura="Sem cobertura">
+            <span class="option-swatch swatch-naked" aria-hidden="true"></span>
+            <div class="option-info">
+              <span class="option-name">Sem cobertura</span>
+              <span class="option-desc">Estilo Naked Cake (massa e recheio aparentes)</span>
+            </div>
+            <span class="option-tag">Incluso</span>
+          </button>
+
+          <button type="button" class="option-card" data-cobertura="Chantilly">
+            <span class="option-swatch swatch-chantilly" id="preview-swatch-chantilly" aria-hidden="true"></span>
+            <div class="option-info">
+              <span class="option-name">Chantilly</span>
+              <span class="option-desc">Cobertura cremosa na cor da sua festa</span>
+            </div>
+            <span class="option-tag">Incluso</span>
+          </button>
+
+          <button type="button" class="option-card" data-cobertura="Ganache">
+            <span class="option-swatch swatch-ganache" aria-hidden="true"></span>
+            <div class="option-info">
+              <span class="option-name">Ganache</span>
+              <span class="option-desc">Cobertura aveludada de chocolate</span>
+            </div>
+            <span class="option-tag" id="tag-preco-ganache">+ R$ 10,00</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel de Cores (aparece somente ao escolher Chantilly) -->
+      <div class="color-picker-panel" id="painel-cores-chantilly" hidden>
+        <div class="color-panel-header">
+          <span class="field-label" style="margin-bottom: 0;">Cor do Chantilly</span>
+          <span class="selected-color-label" id="nome-cor-selecionada">Branco Clássico</span>
+        </div>
+
+        <div class="color-swatches-row">
+          <button
+            type="button"
+            class="color-dot-btn active"
+            data-cor-hex="#FFFDF9"
+            data-cor-nome="Branco Clássico"
+            style="background-color: #FFFDF9;"
+            title="Branco Clássico"
+            aria-label="Branco Clássico"
+          ></button>
+
+          <button
+            type="button"
+            class="color-dot-btn"
+            data-cor-hex="#F6C5CE"
+            data-cor-nome="Rosa Pastel"
+            style="background-color: #F6C5CE;"
+            title="Rosa Pastel"
+            aria-label="Rosa Pastel"
+          ></button>
+
+          <button
+            type="button"
+            class="color-dot-btn"
+            data-cor-hex="#B9D9EB"
+            data-cor-nome="Azul Serenity"
+            style="background-color: #B9D9EB;"
+            title="Azul Serenity"
+            aria-label="Azul Serenity"
+          ></button>
+
+          <button
+            type="button"
+            class="color-dot-btn"
+            data-cor-hex="#D7C4E8"
+            data-cor-nome="Lilás Suave"
+            style="background-color: #D7C4E8;"
+            title="Lilás Suave"
+            aria-label="Lilás Suave"
+          ></button>
+
+          <!-- 5ª Opção: Disco Cromático para Escolha Livre -->
+          <label
+            class="color-wheel-disc"
+            id="btn-disco-cor"
+            title="Escolher outra cor no disco"
+            aria-label="Escolher outra cor no disco"
+          >
+            <input type="color" id="input-cor-livre" value="#F3A683" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Botão Inferior Dinâmico -->
+      <div class="step-footer">
+        <button type="button" id="btn-p5-avancar" class="btn-step-next" disabled>
+          Escolha a cobertura
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/dados.js"></script>
+  <script src="js/sistema.js"></script>
+  <script src="js/cliente.js"></script>
+</body>
+</html>

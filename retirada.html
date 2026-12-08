@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bigui Doces — Agendar Retirada</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- Cabeçalho com Logo no Canto Esquerdo -->
+  <header class="topbar">
+    <a href="index.html" class="brand" aria-label="Bigui Doces - Voltar ao Início">
+      <img src="BIGUI.png" alt="Bigui Doces" class="brand-logo" />
+    </a>
+  </header>
+
+  <!-- PÁGINA 7: Agendamento de Retirada -->
+  <main id="pagina-7" class="builder-container">
+    <!-- Lado Esquerdo: Suporte com o Bolo Completo -->
+    <section class="builder-left" aria-label="Pré-visualização do bolo completo">
+      <div class="builder-cake-stage">
+        <div class="cake-glow"></div>
+
+        <svg
+          id="cake-preview-svg"
+          class="builder-cake-svg"
+          viewBox="0 0 420 380"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Suporte e pré-visualização do bolo completo"
+        >
+          <ellipse cx="210" cy="348" rx="135" ry="12" fill="#E8DDD0" />
+
+          <!-- Suporte / Boleira -->
+          <g id="svg-suporte">
+            <path d="M188 296H232L242 336H178L188 296Z" fill="#EFE6DA" stroke="#3D231A" stroke-width="2.5" />
+            <rect x="155" y="334" width="110" height="11" rx="5.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+            <rect x="78" y="285" width="264" height="13" rx="6.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+          </g>
+
+          <!-- Corpo Interno do Bolo -->
+          <g id="svg-bolo-corpo" opacity="1">
+            <rect
+              id="svg-bolo-base"
+              x="135"
+              y="195"
+              width="150"
+              height="90"
+              rx="14"
+              fill="#F7E6C4"
+              stroke="#3D231A"
+              stroke-width="2.5"
+            />
+            <ellipse
+              id="svg-bolo-topo-elipse"
+              cx="210"
+              cy="197"
+              rx="75"
+              ry="12"
+              fill="#FFF4DD"
+              stroke="#3D231A"
+              stroke-width="2"
+            />
+            <line
+              id="svg-linha-camada-1"
+              x1="138"
+              y1="226"
+              x2="282"
+              y2="226"
+              stroke="#D8B88E"
+              stroke-width="3"
+              stroke-dasharray="7 5"
+            />
+            <line
+              id="svg-linha-camada-2"
+              x1="138"
+              y1="256"
+              x2="282"
+              y2="256"
+              stroke="#D8B88E"
+              stroke-width="3"
+              stroke-dasharray="7 5"
+            />
+            <rect
+              id="svg-recheio-camada-1"
+              x="137"
+              y="222"
+              width="146"
+              height="8"
+              rx="3"
+              fill="#4B281B"
+              opacity="0"
+            />
+            <rect
+              id="svg-recheio-camada-2"
+              x="137"
+              y="252"
+              width="146"
+              height="8"
+              rx="3"
+              fill="#4B281B"
+              opacity="0"
+            />
+            <g id="svg-adicionais-detalhes"></g>
+          </g>
+
+          <!-- Camada Externa de Cobertura -->
+          <g id="svg-cobertura-corpo" opacity="0">
+            <rect
+              id="svg-cobertura-base"
+              x="133"
+              y="193"
+              width="154"
+              height="92"
+              rx="16"
+              fill="#FFFDF9"
+              stroke="#3D231A"
+              stroke-width="2.5"
+            />
+            <ellipse
+              id="svg-cobertura-topo-elipse"
+              cx="210"
+              cy="195"
+              rx="77"
+              ry="12"
+              fill="#FFFFFF"
+              stroke="#3D231A"
+              stroke-width="2"
+            />
+            <line
+              id="svg-cobertura-brilho"
+              x1="145"
+              y1="212"
+              x2="145"
+              y2="270"
+              stroke="rgba(255,255,255,0.45)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- Decoração no Topo -->
+          <g id="svg-decoracao-corpo"></g>
+        </svg>
+      </div>
+
+      <!-- Resumo Abaixo do Bolo -->
+      <div class="stage-summary">
+        <span class="summary-label" id="p7-resumo-titulo">Bolo Redondo P</span>
+        <span class="summary-batter" id="p7-resumo-detalhes">Massa Branca • Brigadeiro</span>
+        <span class="summary-sub" id="p7-resumo-retirada">Selecione a data e horário de retirada</span>
+        <strong class="summary-price" id="p7-preco-display">R$ 125,00</strong>
+      </div>
+    </section>
+
+    <!-- Lado Direito: Calendário e Horários da Etapa 6 de 7 -->
+    <section class="builder-right">
+      <div class="step-header">
+        <a href="decoracao.html" class="btn-back" aria-label="Voltar para decoração">← Decoração</a>
+        <span class="step-badge">6 de 7</span>
+      </div>
+
+      <h2 class="step-title">Quando vai retirar?</h2>
+
+      <!-- Aviso: Apenas Retirada (Não realizamos entregas) -->
+      <div class="notice-box-retirada" role="note">
+        <div class="notice-icon-retirada" aria-hidden="true">!</div>
+        <div class="notice-content">
+          <strong>Atenção: Não realizamos entregas</strong>
+          <p>
+            Todas as encomendas são exclusivas, para retirada no local.<strong>De terça a sábado, das 10h00 às 17h00</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Calendário de Retirada -->
+      <div class="field-group">
+        <div class="calendar-header-row">
+          <span class="field-label" style="margin-bottom: 0;">1. Escolha o dia (Terça a Sábado)</span>
+          <div class="calendar-legend">
+            <span class="legend-item"><i class="dot-disp"></i> Livre</span>
+            <span class="legend-item"><i class="dot-lotado"></i> Lotado (4/4)</span>
+          </div>
+        </div>
+
+        <div class="calendar-box">
+          <div class="calendar-nav">
+            <button type="button" id="btn-mes-anterior" class="cal-nav-btn" aria-label="Mês anterior">‹</button>
+            <strong id="cal-mes-ano" class="cal-month-title">Dezembro 2026</strong>
+            <button type="button" id="btn-mes-proximo" class="cal-nav-btn" aria-label="Próximo mês">›</button>
+          </div>
+
+          <div class="calendar-weekdays">
+            <span>Dom</span>
+            <span>Seg</span>
+            <span>Ter</span>
+            <span>Qua</span>
+            <span>Qui</span>
+            <span>Sex</span>
+            <span>Sáb</span>
+          </div>
+
+          <div id="calendar-days-grid" class="calendar-days"></div>
+        </div>
+      </div>
+
+      <!-- Horários de Retirada (10h00 às 17h00) -->
+      <div class="field-group">
+        <span class="field-label" id="label-horarios">2. Horário de retirada (10h00 às 17h00)</span>
+        <div id="grid-horarios" class="time-slots-grid"></div>
+      </div>
+
+      <!-- Botão Inferior Dinâmico -->
+      <div class="step-footer">
+        <button type="button" id="btn-p7-avancar" class="btn-step-next" disabled>
+          Escolha a data e horário
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/dados.js"></script>
+  <script src="js/sistema.js"></script>
+  <script src="js/cliente.js"></script>
+</body>
+</html>

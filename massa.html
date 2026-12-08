@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bigui Doces — Escolha a Massa</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- Cabeçalho com Logo no Canto Esquerdo -->
+  <header class="topbar">
+    <a href="index.html" class="brand" aria-label="Bigui Doces - Voltar ao Início">
+      <img src="BIGUI.png" alt="Bigui Doces" class="brand-logo" />
+    </a>
+  </header>
+
+  <!-- PÁGINA 3: Escolha da Massa -->
+  <main id="pagina-3" class="builder-container">
+    <!-- Lado Esquerdo: Suporte com o Bolo Escolhido (sem frase no topo) -->
+    <section class="builder-left" aria-label="Pré-visualização do bolo">
+      <div class="builder-cake-stage">
+        <div class="cake-glow"></div>
+
+        <svg
+          id="cake-preview-svg"
+          class="builder-cake-svg"
+          viewBox="0 0 420 380"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Suporte e pré-visualização da massa do bolo"
+        >
+          <ellipse cx="210" cy="348" rx="135" ry="12" fill="#E8DDD0" />
+
+          <!-- Suporte / Boleira -->
+          <g id="svg-suporte">
+            <path d="M188 296H232L242 336H178L188 296Z" fill="#EFE6DA" stroke="#3D231A" stroke-width="2.5" />
+            <rect x="155" y="334" width="110" height="11" rx="5.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+            <rect x="78" y="285" width="264" height="13" rx="6.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+          </g>
+
+          <!-- Corpo do Bolo (cor atualizada ao escolher Branca ou Chocolate) -->
+          <g id="svg-bolo-corpo" opacity="1" style="transition: opacity 0.3s ease;">
+            <rect
+              id="svg-bolo-base"
+              x="135"
+              y="195"
+              width="150"
+              height="90"
+              rx="14"
+              fill="#F7E6C4"
+              stroke="#3D231A"
+              stroke-width="2.5"
+              style="transition: fill 0.3s ease;"
+            />
+            <ellipse
+              id="svg-bolo-topo-elipse"
+              cx="210"
+              cy="197"
+              rx="75"
+              ry="12"
+              fill="#FFF4DD"
+              stroke="#3D231A"
+              stroke-width="2"
+              style="transition: fill 0.3s ease;"
+            />
+            <line
+              id="svg-linha-camada-1"
+              x1="138"
+              y1="226"
+              x2="282"
+              y2="226"
+              stroke="#D8B88E"
+              stroke-width="3"
+              stroke-dasharray="7 5"
+              style="transition: stroke 0.3s ease;"
+            />
+            <line
+              id="svg-linha-camada-2"
+              x1="138"
+              y1="256"
+              x2="282"
+              y2="256"
+              stroke="#D8B88E"
+              stroke-width="3"
+              stroke-dasharray="7 5"
+              style="transition: stroke 0.3s ease;"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Resumo Abaixo do Bolo -->
+      <div class="stage-summary">
+        <span class="summary-label" id="p3-resumo-titulo">Bolo Redondo P</span>
+        <span class="summary-sub" id="p3-resumo-sub">Serve 15 pessoas</span>
+        <strong class="summary-price" id="p3-preco-display">R$ 125,00</strong>
+      </div>
+    </section>
+
+    <!-- Lado Direito: Opções da Etapa 2 de 7 -->
+    <section class="builder-right">
+      <div class="step-header">
+        <a href="tamanho.html" class="btn-back" aria-label="Voltar para tamanho">← Tamanho</a>
+        <span class="step-badge">2 de 7</span>
+      </div>
+
+      <h2 class="step-title">Qual massa?</h2>
+
+      <!-- Seletor dos 2 Tipos de Massa -->
+      <div class="field-group">
+        <span class="field-label">2 Tipos</span>
+        <div class="option-grid" id="grid-massas">
+          <button type="button" class="option-card" data-massa="Branca">
+            <span class="option-swatch swatch-branca" aria-hidden="true"></span>
+            <div class="option-info">
+              <span class="option-name">Branca</span>
+              <span class="option-desc">Massa fofinha tradicional de baunilha</span>
+            </div>
+            <span class="option-tag">Incluso</span>
+          </button>
+
+          <button type="button" class="option-card" data-massa="Chocolate">
+            <span class="option-swatch swatch-chocolate" aria-hidden="true"></span>
+            <div class="option-info">
+              <span class="option-name">Chocolate</span>
+              <span class="option-desc">Massa úmida e macia de cacau</span>
+            </div>
+            <span class="option-tag">Incluso</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Botão Inferior Dinâmico -->
+      <div class="step-footer">
+        <button type="button" id="btn-p3-avancar" class="btn-step-next" disabled>
+          Escolha a massa
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/dados.js"></script>
+  <script src="js/sistema.js"></script>
+  <script src="js/cliente.js"></script>
+</body>
+</html>

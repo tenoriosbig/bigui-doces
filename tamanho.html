@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bigui Doces — Escolha o Tipo e Tamanho</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- Cabeçalho com Logo no Canto Esquerdo -->
+  <header class="topbar">
+    <a href="index.html" class="brand" aria-label="Bigui Doces - Voltar ao Início">
+      <img src="BIGUI.png" alt="Bigui Doces" class="brand-logo" />
+    </a>
+  </header>
+
+  <!-- PÁGINA 2: Escolha do Tipo e Tamanho -->
+  <main id="pagina-2" class="builder-container">
+    <!-- Lado Esquerdo: Suporte e Pré-visualização do Bolo -->
+    <section class="builder-left" aria-label="Pré-visualização do bolo">
+      <div class="stage-top-hint" id="p2-frase-topo">
+        Comece pelos andares
+      </div>
+
+      <div class="builder-cake-stage">
+        <div class="cake-glow"></div>
+
+        <svg
+          id="cake-preview-svg"
+          class="builder-cake-svg"
+          viewBox="0 0 420 380"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Suporte e pré-visualização do bolo montado"
+        >
+          <ellipse cx="210" cy="348" rx="135" ry="12" fill="#E8DDD0" />
+
+          <!-- Suporte / Boleira -->
+          <g id="svg-suporte">
+            <path d="M188 296H232L242 336H178L188 296Z" fill="#EFE6DA" stroke="#3D231A" stroke-width="2.5" />
+            <rect x="155" y="334" width="110" height="11" rx="5.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+            <rect x="78" y="285" width="264" height="13" rx="6.5" fill="#FFFFFF" stroke="#3D231A" stroke-width="2.5" />
+          </g>
+
+          <!-- Desenho do Bolo (aparece ao selecionar o tamanho) -->
+          <g id="svg-bolo-corpo" opacity="0" style="transition: opacity 0.3s ease;">
+            <rect
+              id="svg-bolo-base"
+              x="135"
+              y="195"
+              width="150"
+              height="90"
+              rx="14"
+              fill="#F7E6C4"
+              stroke="#3D231A"
+              stroke-width="2.5"
+            />
+            <ellipse
+              id="svg-bolo-topo-elipse"
+              cx="210"
+              cy="197"
+              rx="75"
+              ry="12"
+              fill="#FFF4DD"
+              stroke="#3D231A"
+              stroke-width="2"
+            />
+            <line
+              id="svg-linha-camada-1"
+              x1="138"
+              y1="226"
+              x2="282"
+              y2="226"
+              stroke="#D8B88E"
+              stroke-width="3"
+              stroke-dasharray="7 5"
+            />
+            <line
+              id="svg-linha-camada-2"
+              x1="138"
+              y1="256"
+              x2="282"
+              y2="256"
+              stroke="#D8B88E"
+              stroke-width="3"
+              stroke-dasharray="7 5"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Resumo e Valor Somando na Esquerda -->
+      <div class="stage-summary">
+        <span class="summary-label" id="p2-resumo-titulo">Monte o seu bolo</span>
+        <span class="summary-sub" id="p2-resumo-sub">Preço somando</span>
+        <strong class="summary-price" id="p2-preco-display">R$ 0,00</strong>
+      </div>
+    </section>
+
+    <!-- Lado Direito: Opções da Etapa 1 de 7 -->
+    <section class="builder-right">
+      <div class="step-header">
+        <a href="index.html" class="btn-back" aria-label="Voltar para início">← Início</a>
+        <span class="step-badge">1 de 7</span>
+      </div>
+
+      <h2 class="step-title">Qual tamanho?</h2>
+
+      <!-- Seletor dos 2 Tipos -->
+      <div class="field-group">
+        <span class="field-label">2 Tipos</span>
+        <div class="type-toggle" role="tablist" aria-label="Formato do bolo">
+          <button
+            type="button"
+            class="type-btn active"
+            data-formato="Redondo"
+            role="tab"
+            aria-selected="true"
+          >
+            <span class="type-icon">◯</span>
+            <span>Redondo</span>
+          </button>
+
+          <button
+            type="button"
+            class="type-btn"
+            data-formato="Retangular"
+            role="tab"
+            aria-selected="false"
+          >
+            <span class="type-icon">▭</span>
+            <span>Retangular</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grade de Tamanhos e Fatias -->
+      <div class="field-group">
+        <span class="field-label">Tamanho</span>
+        <div id="grid-tamanhos" class="size-grid"></div>
+      </div>
+
+      <!-- Botão Inferior Dinâmico -->
+      <div class="step-footer">
+        <button type="button" id="btn-p2-avancar" class="btn-step-next" disabled>
+          Escolha o tamanho
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/dados.js"></script>
+  <script src="js/sistema.js"></script>
+  <script src="js/cliente.js"></script>
+</html>
