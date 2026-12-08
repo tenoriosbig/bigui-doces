@@ -989,7 +989,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ? `Pix (${pedido.pixModo === '100' ? 'Valor Total 100%' : 'Sinal de 50%'} — ${formatarMoeda(valorPixEscolhido)})`
           : 'Cartão de Crédito (Solicitando link de pagamento)';
 
-      await PedidosBanco.registrarNovo({
+      const salvou = await PedidosBanco.registrarNovo({
         id: pedido.pedidoIdConfirmado,
         criadoEm: new Date().toISOString(),
         cliente: nome,
@@ -1011,6 +1011,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       btnP8Finalizar.disabled = false;
       btnP8Finalizar.textContent = 'Confirmar e enviar no WhatsApp';
+
+      if (!salvou) return;
 
       tituloPedidoConfirmado.textContent = `Pedido #${pedido.pedidoIdConfirmado} registrado!`;
       boxPedidoConfirmado.hidden = false;
