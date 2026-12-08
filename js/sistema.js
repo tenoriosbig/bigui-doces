@@ -328,6 +328,58 @@ const PedidosBanco = {
     }
   },
 
+  async atualizarPedido(idPedido, dadosAtualizados) {
+    if (!this._isConfigurado()) {
+      alert('Banco de dados Supabase não configurado em js/dados.js.');
+      return false;
+    }
+
+    const baseUrl = this._baseUrl();
+    const payload = {
+      cliente: dadosAtualizados.cliente,
+      whatsapp: dadosAtualizados.whatsapp || '',
+      data_retirada: dadosAtualizados.dataRetirada,
+      horario_retirada: dadosAtualizados.horarioRetirada,
+      bolo: dadosAtualizados.bolo || '',
+      fatias: dadosAtualizados.fatias || '',
+      massa: dadosAtualizados.massa || '',
+      recheio: dadosAtualizados.recheio || '',
+      adicionais: Array.isArray(dadosAtualizados.adicionais) ? dadosAtualizados.adicionais : [],
+      cobertura: dadosAtualizados.cobertura || '',
+      decoracao: dadosAtualizados.decoracao || '',
+      decoracao_obs: dadosAtualizados.decoracaoObs || '',
+      pagamento: dadosAtualizados.pagamento || '',
+      total: Number(dadosAtualizados.total) || 0,
+      status: dadosAtualizados.status || 'Confirmado'
+    };
+
+    try {
+      const resp = await fetch(`${baseUrl}/rest/v1/pedidos?id=eq.${encodeURIComponent(idPedido)}`, {
+        method: 'PATCH',
+        headers: this._headers('return=representation'),
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        const erroTxt = await resp.text();
+        alert(`Erro ao atualizar pedido no banco (${resp.status}): ${erroTxt}`);
+        return false;
+      }
+
+      const linhasAtualizadas = await resp.json();
+      if (Array.isArray(linhasAtualizadas) && linhasAtualizadas.length > 0) {
+        const atualizado = this._doBanco(linhasAtualizadas[0]);
+        const idx = this._pedidos.findIndex((item) => item.id === idPedido);
+        if (idx >= 0) this._pedidos[idx] = atualizado;
+      }
+
+      return true;
+    } catch (erro) {
+      alert(`Falha de rede (${erro.message}) ao atualizar o pedido.`);
+      return false;
+    }
+  },
+
   async excluir(idPedido) {
     if (!this._isConfigurado()) return false;
 
